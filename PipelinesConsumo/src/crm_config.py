@@ -666,7 +666,7 @@ CRM_KPIS_OPS_COLUMNS = [
     "opportunity_owner",
     "owner_id",
     "opportunity_owner_equipo",
-    "id_am",
+    "id_am_comprador",
     "last_modified_date",
     "opportunity_source",
     "opportunity_source_aux",
