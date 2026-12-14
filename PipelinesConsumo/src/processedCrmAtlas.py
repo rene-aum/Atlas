@@ -17,6 +17,10 @@ try:
         CRM_KPIS_CITAS_COLUMNS,
         CRM_KPIS_VENTAS_COLUMNS,
         CRM_REPORTE_SIMULACIONES_COLUMNS,
+        CRM_REPORTE_WHATSAPP_COLUMNS,
+        CRM_WHATSAPP_AGENT_TYPES,
+        CRM_WHATSAPP_CHAT_ORIGINS,
+        CRM_WHATSAPP_FECHA_INICIO,
         CRM_STATUS_CITA_COMPLETA,
         CRM_STATUS_PEDIDOS_ABIERTOS,
         CRM_EQUIPOS_SALES_CENTER,
@@ -43,6 +47,10 @@ except ModuleNotFoundError:
         CRM_KPIS_CITAS_COLUMNS,
         CRM_KPIS_VENTAS_COLUMNS,
         CRM_REPORTE_SIMULACIONES_COLUMNS,
+        CRM_REPORTE_WHATSAPP_COLUMNS,
+        CRM_WHATSAPP_AGENT_TYPES,
+        CRM_WHATSAPP_CHAT_ORIGINS,
+        CRM_WHATSAPP_FECHA_INICIO,
         CRM_STATUS_CITA_COMPLETA,
         CRM_STATUS_PEDIDOS_ABIERTOS,
         CRM_EQUIPOS_SALES_CENTER,
@@ -1200,6 +1208,29 @@ class ProcessedCrmAtlas:
             res,
             self._dedupe_columns(CRM_REPORTE_SIMULACIONES_COLUMNS)
         )
+
+    def proc_reporte_interacciones_whatsapp(self, interacciones_whatsapp):
+        """
+        Build the WhatsApp interactions report from Silver Salesforce data.
+
+        Expects one row per chat_transcription_id (latest processing_date),
+        already deduplicated at read time. Casts customer_id_commerce to a
+        nullable integer, derives interaction_created_day and flag_id, fills
+        a null chat_duration with 0, keeps only the configured chat origins,
+        agent types and start date, and selects CRM_REPORTE_WHATSAPP_COLUMNS.
+        flag_id is computed but is not part of the output columns.
+        """
+        return (interacciones_whatsapp
+                .assign(customer_id_commerce = lambda x: pd.to_numeric(x.customer_id_commerce,errors='coerce').astype('Int64'),
+                        interaction_created_day = lambda x: pd.to_datetime(x.interaction_created_date,dayfirst=True).dt.strftime('%Y-%m-%d'),
+                        flag_id = lambda x: (x.customer_id_commerce.notna()).astype(int),
+                        chat_duration = lambda x: x.chat_duration.fillna(0))
+                [lambda x: x.interaction_created_day>=CRM_WHATSAPP_FECHA_INICIO]
+                [lambda x: x.chat_origin.isin(CRM_WHATSAPP_CHAT_ORIGINS)]
+                [lambda x: x.agent_type.isin(CRM_WHATSAPP_AGENT_TYPES)]
+                [CRM_REPORTE_WHATSAPP_COLUMNS]
+                .reset_index(drop=True)
+                )
 
     def proc_reporte_historico_oportunidades(self, historico_oportunidades, oportunidades):
         """
