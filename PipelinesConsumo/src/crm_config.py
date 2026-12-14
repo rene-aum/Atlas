@@ -746,3 +746,68 @@ ACNOTASOPP = [
     'numero_nota_op'
 ]
 
+###### INTERACCIONES WHATSAPP (Silver Salesforce, fuera de Silver/Atlas) ######
+
+# Relativo a 'aws-s3-reporte-atenea-usorg-nprd/data/' (ver AWS_BASE en el notebook).
+# Se leen TODAS las particiones y se deja la version mas reciente de cada chat.
+CRM_WHATSAPP_SILVER_PATH = "Silver/Salesforce/interaccionesWhatsapp/"
+# Particion de la que se toma el esquema; las particiones sin alguna columna se rellenan con nulos.
+CRM_WHATSAPP_SCHEMA_PARTITION = "year=2026/month=12/day=3/"
+CRM_WHATSAPP_FECHA_INICIO = "2026-08-17"
+CRM_WHATSAPP_CHAT_ORIGINS = ["iniciado entrante", "saliente desencadenado"]
+CRM_WHATSAPP_AGENT_TYPES = ["agente", "bot y agente"]
+
+CRM_REPORTE_WHATSAPP_COLUMNS = [
+    "chat_transcription_id",
+    "chat_end_time",
+    "chat_status",
+    "customer_id_commerce",
+    "contact_nickname",
+    "contact_name",
+    "owner_full_name",
+    "interaction_created_by",
+    "interaction_created_date",
+    "interaction_created_day",
+    "chat_duration",
+    "agent_type",
+    "chat_origin",
+    "wait_time",
+    "chat_channel_and_user_concat",
+    # "messaging_session_id",
+    # "processing_date",
+    # "year", "month", "day",
+    # "flag_id",
+]
+
+###### SHEETS DE CONSUMO DEL PIPELINE CRM (PipelineCrm_enhanced) ######
+
+# Titulo exacto del Sheet en las carpetas de consumo PROD/DEV (mismo titulo en
+# ambos). El notebook los busca por nombre con list_sheets_ids_for_drive_folder.
+CRM_SHEET_TITLES = {
+    "catalogo_usuarios": "AcCatalogoUsuarios",
+    "catalogo_scd": "AcCatalogoUsuariosSCD",
+    "reporte_oportunidades": "AcOportunidadesCrm",
+    "reporte_historico_oportunidades": "AcHistoricoStatusOportunidades",
+    "reporte_citas": "AcCitasCrm",
+    "reporte_simulaciones": "AcSimulacionesCrm",
+    "reporte_ventas": "AcVentas",
+    "reporte_whatsapp": "AcWhatsappInteracciones",
+}
+
+# Sheets que viven fuera de las carpetas de consumo: no los encuentra la busqueda
+# por nombre, asi que se usan por ID.
+CRM_ID_REPORTE_VENTAS_FINANZAS = "1pkeOT7HHNIHQ1y9J3AcutpNz9uEJsRViu45b2rs0jR4"
+# Historico de ventas (V1), no es AcVentas.
+CRM_ID_ACVENTASV1 = "15QGlzFy92ptZTUAEa57f-pyub2JgQzeAKRpTewu9Rx0"
+
+CRM_KPIS_SHEET_IDS_PROD = {
+    "kpis_oportunidades": "1GsjbKFEutqoL4XoVxp0kBqgDGadXBu5iAGWMT8I3ECA",
+    "kpis_citas": "1tiyvz43jLH23vTVnhCuckjEBcwT1QUAtItr0tweVylY",
+    "kpis_ventas": "1zJS7t2tS4wTIpjUj2Uk-yX422rmltT2H9k_VqIOnROU",
+}
+
+CRM_KPIS_SHEET_IDS_DEV = {
+    "kpis_oportunidades": "16V8mfSCTitdXphrxZvCal43cht7qobPnteGQAs8VDQ0",
+    "kpis_citas": "16OaNO2YY3ViGsOYrTqwJY5qfnP-Q99GxSvkg1Ae53Sc",
+    "kpis_ventas": "14yuR4k4Qbbe8ZcxCOS_wVQQNrJkQJCJyUgLHc4TwKeM",
+}

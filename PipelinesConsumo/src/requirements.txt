@@ -1,3 +1,4 @@
 unidecode
 boto3
 s3fs
+polars
