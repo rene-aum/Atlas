@@ -270,6 +270,7 @@ CRM_REQUIRED_COLUMNS = {
 }
 
 DICT_IDS_REPORTES_PIPELINE = {
+    'AcClientes':'Silver/Atlas/ProcClientes/',
     'AcPublicaciones':'Silver/Atlas/ProcPublicaciones/',
     'AcPedidos':'Silver/Atlas/ProcPedidos/',
     'AcAdobeFunnelCompradorTotal':'Silver/Atlas/ProcComprador_Total/',
@@ -279,9 +280,9 @@ DICT_IDS_REPORTES_PIPELINE = {
     'AcVisitasUnicas':'Silver/Atlas/ProcVisitasUnicas/',
     'AcProductViews':'Silver/Atlas/ProcPDPViews/',
     'AcSkuExtra':'Silver/Atlas/ProcVehiculosExtra/',
-    'AcClientes':'Silver/Atlas/ProcClientes/',
     'AcPublicacionesCanceladas':'Gold/Commerce/vsCancellationLog/',
-    'AcWishlist':'Silver/Commerce/reporteWishlist/'
+    'AcWishlist':'Silver/Commerce/reporteWishlist/',
+    'AcNotasOportunidad' : 'Silver/Atlas/ProcNotas/'
 }
 
 ###### REGLAS DE NEGOCIO PARA FILTRAR DATOS DE CRM ######
@@ -735,5 +736,13 @@ CRM_KPIS_OPS_COLUMNS = [
     "kpi_flag_formalizacion",
     "kpi_flag_ganada",
     "flag_opp_abierta",
+]
+
+ACNOTASOPP = [
+    'opportunity_id',
+    'created_time',
+    'created_by',
+    'texto',
+    'numero_nota_op'
 ]
 
