@@ -1111,7 +1111,7 @@ class ProcessedCrmAtlas:
         acoppss = (
             acoportunidades
                 [['opportunity_id','opportunity_name','opportunity_created_date_day','opportunity_stage','fecha_asignacion',
-                    'opportunity_source','opportunity_source_aux','fecha_caso_tomado_sc','fecha_asignacion_perfilamiento_credito',
+                    'opportunity_source','opportunity_source_aux','fecha_caso_tomado_sc',
                     'fecha_primera_cita_visita_comp','fecha_ultima_cita_visita_comp','flag_cita_show_oportunidad'
                 ]]
             )
