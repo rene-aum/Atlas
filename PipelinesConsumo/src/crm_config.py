@@ -795,6 +795,7 @@ CRM_SHEET_TITLES = {
     "reporte_simulaciones": "AcSimulacionesCrm",
     "reporte_ventas": "AcVentas",
     "reporte_whatsapp": "AcWhatsappInteracciones",
+    "reporte_inventario": "AcInventarioFisicoSf",
 }
 
 # Sheets que viven fuera de las carpetas de consumo: no los encuentra la busqueda

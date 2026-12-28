@@ -1209,6 +1209,45 @@ class ProcessedCrmAtlas:
             self._dedupe_columns(CRM_REPORTE_SIMULACIONES_COLUMNS)
         )
 
+    def proc_reporte_inventario(self,inventario,citas,pedidos):
+        """
+        Reporte de inventario: agrega a cada vehiculo (sku) el estatus de su ultimo pedido,
+        la fecha de su ultima cita inicial de entrega del vendedor y los dias en inventario.
+
+        :param inventario: dataframe de inventario (un renglon por sku)
+        :param citas: dataframe de citas CRM (rol, work_type_name, check_in, id_am, sf_order_id)
+        :param pedidos: dataframe de pedidos procesados (sf_order_id, sku, sf_order_status)
+        """
+        citas_mod = (citas
+                [lambda x: (x.rol=='vendedor')&(x.work_type_name=='cita inicial entrega vehiculo')]
+                .sort_values(by='check_in', ascending=False)
+                .drop_duplicates(subset=['id_am','sf_order_id'])
+                .merge(pedidos[['sf_order_id','sku','sf_order_status']],on='sf_order_id',how='left')
+                )
+        last_check_in = (citas_mod
+                [lambda x: x.sf_order_id.notna()]
+                [lambda x: x.check_in.notna()]
+                .assign(check_in = lambda x: pd.to_datetime(x.check_in))
+                .sort_values(by='check_in', ascending=False)
+                .groupby('sku').head(1)
+                [['sku','sf_order_id','sf_order_status','check_in']]
+                .rename(columns={'sf_order_status':'status_pedido'})
+                )
+        res = (inventario
+                .drop(columns=['sf_order_id','status_pedido','status','dias_en_inventario','last_check_in'],errors='ignore') ### temporal
+                .merge(last_check_in,on='sku',how='left',validate='one_to_one')
+                .assign(processing_date = self.today,
+                        dias_en_inventario = lambda x: (pd.to_datetime(x.processing_date) - pd.to_datetime(x.check_in)).dt.days,
+                        espacio = lambda x: x.espacio.str.lower()
+                        )
+                .rename(columns={'check_in':'last_check_in'})
+                )
+        cols_final = ['id', 'product_name', 'sku', 'vin', 'placa', 'espacio',
+                    'status_pedido', 'last_check_in', 'processing_date',
+                    'dias_en_inventario']
+        assert len(res) == len(inventario),'input inventario tiene len diferente que el output'
+        return res[cols_final]
+
     def proc_reporte_interacciones_whatsapp(self, interacciones_whatsapp):
         """
         Build the WhatsApp interactions report from Silver Salesforce data.
